@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Транспорт — Мои билеты</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* === Базовый сброс и автономные стили (работают даже без интернета / Tailwind CDN) === */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #EFEFF2;
+            color: #111111;
+            min-height: 100vh;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #app-shell {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        @media (min-width: 640px) {
+            body { padding: 24px; }
+            #app-shell {
+                width: 390px;
+                min-height: 820px;
+                max-height: 860px;
+                border-radius: 44px;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12);
+                border: 1px solid rgba(0, 0, 0, 0.06);
+                overflow: hidden;
+            }
+        }
+        button {
+            appearance: none;
+            -webkit-appearance: none;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: inherit;
+            font-family: inherit;
+            padding: 0;
+            margin: 0;
+        }
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+        .w-5 { width: 20px; height: 20px; }
+        .w-6 { width: 24px; height: 24px; }
+        .w-7 { width: 28px; }
+        .w-10 { width: 40px; height: 40px; }
+        .w-11 { width: 44px; height: 44px; }
+        .w-12 { width: 48px; height: 48px; }
+        .w-20 { width: 80px; height: 80px; }
+        .w-full { width: 100%; }
+        .h-12 { height: 48px; }
+        .h-14 { height: 56px; }
+        .h-16 { height: 64px; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1 1 0%; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .gap-1\.5 { gap: 6px; }
+        .gap-2\.5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .gap-3\.5 { gap: 14px; }
+        .gap-4 { gap: 16px; }
+        .gap-5 { gap: 20px; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .px-5 { padding-left: 20px; padding-right: 20px; }
+        .px-6 { padding-left: 24px; padding-right: 24px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .py-10 { padding-top: 40px; padding-bottom: 40px; }
+        .p-4 { padding: 16px; }
+        .pt-6 { padding-top: 24px; }
+        .pt-9 { padding-top: 36px; }
+        .pt-10 { padding-top: 40px; }
+        .pb-4 { padding-bottom: 16px; }
+        .pb-8 { padding-bottom: 32px; }
+        .pb-10 { padding-bottom: 40px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3\.5 { margin-bottom: 14px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mb-7 { margin-bottom: 28px; }
+        .mb-8 { margin-bottom: 32px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-7 { margin-top: 28px; }
+        .mt-auto { margin-top: auto; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-2xl { border-radius: 16px; }
+        .rounded-\[12px\] { border-radius: 12px; }
+        .rounded-\[14px\] { border-radius: 14px; }
+        .rounded-\[16px\] { border-radius: 16px; }
+        .rounded-\[18px\] { border-radius: 18px; }
+        .rounded-\[20px\] { border-radius: 20px; }
+        .rounded-\[22px\] { border-radius: 22px; }
+        .rounded-\[28px\] { border-radius: 28px; }
+        .bg-white { background-color: #FFFFFF; }
+        .bg-\[\#F5F5F7\] { background-color: #F5F5F7; }
+        .bg-\[\#E8E8EC\] { background-color: #E8E8EC; }
+        .bg-\[\#111111\] { background-color: #111111; }
+        .text-white { color: #FFFFFF; }
+        .text-\[\#111111\] { color: #111111; }
+        .text-\[\#8E8E93\] { color: #8E8E93; }
+        .text-\[\#007AFF\] { color: #007AFF; }
+        .text-\[13px\] { font-size: 13px; }
+        .text-\[14px\] { font-size: 14px; }
+        .text-\[16px\] { font-size: 16px; }
+        .text-\[17px\] { font-size: 17px; }
+        .text-\[18px\] { font-size: 18px; }
+        .text-\[21px\] { font-size: 21px; }
+        .text-\[22px\] { font-size: 22px; }
+        .text-\[28px\] { font-size: 28px; }
+        .text-\[32px\] { font-size: 32px; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .leading-tight { line-height: 1.2; }
+        .border { border: 1px solid #E5E5E7; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .screen {
+            display: none;
+            animation: fadeIn 0.22s ease-out;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ticket-top {
+            background-color: #82CFFD;
+            border-radius: 26px 26px 0 0;
+            position: relative;
+        }
+        .ticket-bottom {
+            background-color: #ECECEC;
+            border-radius: 0 0 26px 26px;
+            position: relative;
+        }
+        .ticket-notch-tl,
+        .ticket-notch-tr,
+        .ticket-notch-bl,
+        .ticket-notch-br {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+            z-index: 10;
+        }
+        .ticket-notch-bl { bottom: -9px; left: -9px; }
+        .ticket-notch-br { bottom: -9px; right: -9px; }
+        .ticket-notch-tl { top: -9px; left: -9px; }
+        .ticket-notch-tr { top: -9px; right: -9px; }
+        .ticket-teeth {
+            position: absolute;
+            top: -5px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .ticket-teeth span {
+            width: 10px;
+            height: 10px;
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+            display: block;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 8px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            background-color: #111111;
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 16px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+            white-space: nowrap;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-6">
+
+    <!-- Контейнер приложения (рамка смартфона на десктопе, полный экран на телефоне) -->
+    <div id="app-shell" class="relative w-full sm:w-[390px] min-h-screen sm:min-h-[820px] sm:max-h-[860px] bg-white sm:rounded-[44px] sm:shadow-[0_24px_60px_rgba(0,0,0,0.12)] sm:border sm:border-black/5 flex flex-col overflow-hidden">
+
+        <!-- Всплывающее уведомление (вместо alert) -->
+        <div id="toast" class="toast pointer-events-none opacity-0 translate-y-2 fixed sm:absolute bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap">
+            Уведомление
+        </div>
+
+        <!-- ==================== ЭКРАН 1: Выбор транспорта ==================== -->
+        <section id="screen-1" class="screen active flex-col flex-1 px-5 pt-10 pb-8 bg-white">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <p class="text-[13px] font-medium text-[#8E8E93] mb-1">Шаг 1 из 3</p>
+                    <h1 class="text-[28px] leading-tight font-bold tracking-tight text-[#111111]">Выберите<br>транспорт</h1>
+                </div>
+                <button type="button" onclick="openOrders()" aria-label="Мои заказы"
+                    class="w-11 h-11 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-95 transition flex items-center justify-center text-[#111111]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <!-- Автобус -->
+                <button type="button" onclick="selectTransport('bus')"
+                    class="w-full p-4 rounded-[22px] bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all flex items-center gap-4 text-left border border-transparent hover:border-[#E5E5E7]">
+                    <div class="w-12 h-12 rounded-2xl bg-white border border-[#E5E5E7] flex items-center justify-center shrink-0 text-[#111111]">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="14" rx="3"/>
+                            <path d="M4 11h16"/>
+                            <circle cx="8" cy="15" r="1" fill="currentColor"/>
+                            <circle cx="16" cy="15" r="1" fill="currentColor"/>
+                            <path d="M7 18v2M17 18v2"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-[17px] font-semibold text-[#111111]">Автобус</div>
+                        <div class="text-[13px] text-[#8E8E93]">Городской маршрут</div>
+                    </div>
+                    <svg class="w-5 h-5 text-[#8E8E93]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+
+                <!-- Троллейбус -->
+                <button type="button" onclick="selectTransport('trolley')"
+                    class="w-full p-4 rounded-[22px] bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all flex items-center gap-4 text-left border border-transparent hover:border-[#E5E5E7]">
+                    <div class="w-12 h-12 rounded-2xl bg-white border border-[#E5E5E7] flex items-center justify-center shrink-0 text-[#111111]">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="6" width="16" height="12" rx="3"/>
+                            <path d="M4 12h16"/>
+                            <path d="M9 6l-2-3M15 6l2-3"/>
+                            <circle cx="8" cy="15" r="1" fill="currentColor"/>
+                            <circle cx="16" cy="15" r="1" fill="currentColor"/>
+                            <path d="M7 18v2M17 18v2"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-[17px] font-semibold text-[#111111]">Троллейбус</div>
+                        <div class="text-[13px] text-[#8E8E93]">Электротранспорт</div>
+                    </div>
+                    <svg class="w-5 h-5 text-[#8E8E93]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+
+                <!-- Трамвай -->
+                <button type="button" onclick="selectTransport('tram')"
+                    class="w-full p-4 rounded-[22px] bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all flex items-center gap-4 text-left border border-transparent hover:border-[#E5E5E7]">
+                    <div class="w-12 h-12 rounded-2xl bg-white border border-[#E5E5E7] flex items-center justify-center shrink-0 text-[#111111]">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="6" width="14" height="12" rx="3"/>
+                            <path d="M5 12h14"/>
+                            <path d="M12 6V3M9 3h6"/>
+                            <path d="M8 18l-2 3M16 18l2 3"/>
+                            <circle cx="9" cy="15" r="1" fill="currentColor"/>
+                            <circle cx="15" cy="15" r="1" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-[17px] font-semibold text-[#111111]">Трамвай</div>
+                        <div class="text-[13px] text-[#8E8E93]">Рельсовый маршрут</div>
+                    </div>
+                    <svg class="w-5 h-5 text-[#8E8E93]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 2: Ввод номера ==================== -->
+        <section id="screen-2" class="screen flex-col flex-1 px-5 pt-10 pb-8 bg-white">
+            <div class="flex items-center justify-between mb-6">
+                <button type="button" onclick="goToScreen(1)" aria-label="Назад"
+                    class="w-11 h-11 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-95 transition flex items-center justify-center text-[#111111]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <span class="text-[13px] font-medium text-[#8E8E93]">Шаг 2 из 3</span>
+                <div class="w-11"></div>
+            </div>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div id="step2-icon" class="w-12 h-12 rounded-2xl bg-[#F5F5F7] border border-[#E5E5E7] flex items-center justify-center text-[#111111]"></div>
+                <div>
+                    <div class="text-[13px] text-[#8E8E93]">Выбранный транспорт</div>
+                    <div id="step2-name" class="text-[18px] font-semibold text-[#111111]">Троллейбус</div>
+                </div>
+            </div>
+
+            <h2 class="text-[26px] leading-tight font-bold tracking-tight text-[#111111] mb-2">Введите номер<br>маршрута</h2>
+            <p class="text-[14px] text-[#8E8E93] mb-6">Номер указан на борту или лобовом стекле транспорта.</p>
+
+            <input id="route-number-input" type="text" inputmode="text" maxlength="10" placeholder="Например, 8"
+                oninput="onRouteInput()"
+                class="w-full h-16 px-5 rounded-[20px] bg-[#F5F5F7] border border-[#E5E5E7] focus:border-[#111111] focus:bg-white outline-none text-[24px] font-bold tracking-tight text-[#111111] transition placeholder:text-[#B0B0B8] placeholder:font-medium placeholder:text-[18px]">
+
+            <div class="mt-auto pt-8">
+                <button id="btn-next" type="button" disabled onclick="goToConfirm()"
+                    class="w-full h-14 rounded-[20px] bg-[#111111] disabled:bg-[#E5E5E7] disabled:text-[#9CA3AF] text-white text-[16px] font-semibold transition active:scale-[0.98]">
+                    Продолжить
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 3: Начать ==================== -->
+        <section id="screen-3" class="screen flex-col flex-1 px-5 pt-10 pb-8 bg-white">
+            <div class="flex items-center justify-between mb-6">
+                <button type="button" onclick="goToScreen(2)" aria-label="Назад"
+                    class="w-11 h-11 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-95 transition flex items-center justify-center text-[#111111]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <span class="text-[13px] font-medium text-[#8E8E93]">Шаг 3 из 3</span>
+                <div class="w-11"></div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center text-center">
+                <div id="summary-icon" class="w-20 h-20 rounded-[28px] bg-[#F5F5F7] border border-[#E5E5E7] flex items-center justify-center text-[#111111] mb-6"></div>
+                <p class="text-[14px] text-[#8E8E93] mb-1">Всё готово к поездке</p>
+                <h2 class="text-[32px] font-bold tracking-tight text-[#111111]">
+                    <span id="summary-type">Троллейбус</span> <span id="summary-number">8</span>
+                </h2>
+                <p class="text-[14px] text-[#8E8E93] mt-3 max-w-[260px]">После нажатия «Начать» активируется билет и запустится таймер поездки на 45 минут.</p>
+            </div>
+
+            <div class="pt-6">
+                <button type="button" onclick="startJourney()"
+                    class="w-full h-14 rounded-[20px] bg-[#111111] hover:bg-[#27272A] text-white text-[16px] font-semibold transition active:scale-[0.98] shadow-sm">
+                    Начать
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 4: Мои билеты ==================== -->
+        <section id="screen-4" class="screen flex-col flex-1 bg-white overflow-y-auto">
+            <!-- Шапка со светло-голубым градиентом -->
+            <div class="sticky top-0 z-20 px-4 pt-6 pb-4 bg-gradient-to-b from-[#E1F3FE] via-[#EDF7FE] to-white/95 backdrop-blur-sm flex items-center justify-between">
+                <button type="button" onclick="goToScreen(1)" aria-label="Назад"
+                    class="w-10 h-10 rounded-full hover:bg-black/5 active:scale-95 transition flex items-center justify-center text-[#111111]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <div class="text-center">
+                    <h2 class="text-[17px] font-semibold text-[#111111] leading-tight">Мои билеты</h2>
+                    <p class="text-[12px] text-[#7A838B] mt-0.5">Указано местное время</p>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="restartTimer()" aria-label="Перезапустить таймер" title="Перезапустить таймер"
+                        class="w-10 h-10 rounded-full hover:bg-black/5 active:scale-95 transition flex items-center justify-center text-[#111111]">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Контент билета -->
+            <div class="px-5 pt-2 pb-10 flex-1">
+                <!-- Верхняя голубая часть отрывного билета -->
+                <div class="ticket-top py-10 px-6 text-center mb-3.5">
+                    <div id="ticket-title" class="text-[28px] font-bold text-white tracking-tight">Троллейбус 8</div>
+                    <div class="ticket-notch-bl"></div>
+                    <div class="ticket-notch-br"></div>
+                </div>
+
+                <!-- Нижняя серая часть с таймером -->
+                <div class="ticket-bottom px-5 pt-9 pb-10 text-center mb-7">
+                    <div class="ticket-notch-tl"></div>
+                    <div class="ticket-notch-tr"></div>
+                    <!-- Зубчатая линия отрыва на верхней кромке серой части -->
+                    <div class="ticket-teeth">
+                        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+
+                    <div id="timer-status" class="text-[21px] font-bold text-[#6E6E73] mb-6">Билет действует</div>
+
+                    <!-- 6 карточек таймера [М][М] : [С][С] : [М][С] -->
+                    <div class="flex items-start justify-center gap-1.5">
+                        <div class="flex flex-col items-center">
+                            <div class="flex gap-1.5">
+                                <div id="t-m1" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">4</div>
+                                <div id="t-m2" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">5</div>
+                            </div>
+                            <span class="text-[12px] text-[#8E8E93] mt-2">мин</span>
+                        </div>
+
+                        <div class="h-[54px] flex items-center text-[24px] font-bold text-[#6E6E73] px-0.5">:</div>
+
+                        <div class="flex flex-col items-center">
+                            <div class="flex gap-1.5">
+                                <div id="t-s1" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">0</div>
+                                <div id="t-s2" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">0</div>
+                            </div>
+                            <span class="text-[12px] text-[#8E8E93] mt-2">сек</span>
+                        </div>
+
+                        <div class="h-[54px] flex items-center text-[24px] font-bold text-[#6E6E73] px-0.5">:</div>
+
+                        <div class="flex flex-col items-center">
+                            <div class="flex gap-1.5">
+                                <div id="t-ms1" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">0</div>
+                                <div id="t-ms2" class="w-[40px] h-[54px] bg-white rounded-[12px] flex items-center justify-center text-[28px] font-bold text-[#5F5F63] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">0</div>
+                            </div>
+                            <span class="text-[12px] text-[#8E8E93] mt-2">мс</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Секция «Детали» -->
+                <h3 class="text-[22px] font-bold text-[#111111] mb-4">Детали</h3>
+
+                <div class="divide-y divide-[#ECECEF]">
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Серия и номер</div>
+                            <div class="text-[16px] font-medium text-[#111111]">61 316704</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <div class="bg-[#111111] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[4px] leading-tight">???</div>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Регистрационный номер</div>
+                            <div id="ticket-reg-number" class="text-[16px] font-medium text-[#111111]">ТР1003</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="2" y="6" width="20" height="12" rx="2.5"/>
+                                <rect x="5" y="10" width="6" height="1.8" rx="0.9" fill="#FFFFFF"/>
+                                <rect x="13" y="10" width="6" height="1.8" rx="0.9" fill="#FFFFFF"/>
+                                <rect x="5" y="13.5" width="9" height="1.5" rx="0.75" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Бортовой номер</div>
+                            <div id="ticket-board-number" class="text-[16px] font-medium text-[#111111]">№1003</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="9"/>
+                                <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+                                <path d="M12 14.2V21M3.8 9.5L9.8 11.5M20.2 9.5L14.2 11.5"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Перевозчик</div>
+                            <div id="ticket-carrier" class="text-[16px] font-medium text-[#111111]">Троллейбусное Депо №1</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.6l3.2 1.9-.9 1.5L11 13.5V7h2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Действует до</div>
+                            <div id="ticket-valid-until" class="text-[16px] font-medium text-[#111111]">—</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 19V5M4 8l3-3 3 3"/>
+                                <path d="M17 5v14M14 16l3 3 3-3"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Направление</div>
+                            <div class="text-[16px] font-medium text-[#111111]">В одну сторону</div>
+                        </div>
+                    </div>
+
+                    <div class="py-3 flex items-center gap-3.5">
+                        <div class="w-7 flex justify-center text-[#111111] shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V6zm7 2.5v1.5h2V8.5h-2zm0 2.75v1.5h2v-1.5h-2zm0 2.75v1.5h2V14h-2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="text-[13px] text-[#8E8E93]">Количество билетов</div>
+                            <div class="text-[16px] font-medium text-[#111111]">1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок «Стоимость заказа» -->
+                <h3 class="text-[22px] font-bold text-[#111111] mt-7 mb-3.5">Стоимость заказа</h3>
+                <div class="bg-[#F5F5F7] rounded-[18px] px-5 py-4 flex items-center justify-between mb-4">
+                    <span class="text-[16px] font-medium text-[#111111]">Итого</span>
+                    <span class="text-[20px] font-bold text-[#111111]">46₽</span>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="bg-[#F5F5F7] rounded-[18px] overflow-hidden divide-y divide-[#E5E5E7]">
+                    <button type="button" onclick="showToast('Чек отправлен на почту')"
+                        class="w-full px-5 py-4 flex items-center gap-3.5 text-left hover:bg-[#EBEBEF] active:bg-[#E2E2E6] transition">
+                        <svg class="w-5 h-5 text-[#111111]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M5 3h14a1 1 0 0 1 1 1v17l-3-2-2.5 2-2.5-2-2.5 2-2.5-2-2 2V4a1 1 0 0 1 1-1zm3 5v2h8V8H8zm0 4v2h5v-2H8z"/>
+                        </svg>
+                        <span class="text-[16px] font-medium text-[#111111]">Получить чек</span>
+                    </button>
+                    <button type="button" onclick="showToast('Поддержка скоро ответит')"
+                        class="w-full px-5 py-4 flex items-center gap-3.5 text-left hover:bg-[#EBEBEF] active:bg-[#E2E2E6] transition">
+                        <svg class="w-5 h-5 text-[#111111]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                        </svg>
+                        <span class="text-[16px] font-medium text-[#111111]">Обратиться в поддержку</span>
+                    </button>
+                </div>
+
+                <!-- Кнопка перехода в историю прошлых билетов -->
+                <button type="button" onclick="openOrders()"
+                    class="w-full mt-4 h-12 rounded-[16px] bg-white border border-[#E5E5E7] hover:bg-[#F5F5F7] text-[15px] font-medium text-[#111111] transition">
+                    История прошлых билетов
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== ЭКРАН 5: Мои заказы ==================== -->
+        <section id="screen-orders" class="screen flex-col flex-1 bg-white overflow-y-auto">
+            <div class="sticky top-0 z-20 px-4 pt-6 pb-4 bg-white/95 backdrop-blur-sm flex items-center justify-between">
+                <button type="button" onclick="goToScreen(1)" aria-label="Назад"
+                    class="w-10 h-10 rounded-full hover:bg-black/5 active:scale-95 transition flex items-center justify-center text-[#111111]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <h2 class="text-[18px] font-semibold text-[#111111]">Мои заказы</h2>
+                <div class="w-10"></div>
+            </div>
+
+            <div class="px-4 pb-10 flex flex-col gap-5">
+                <!-- Сегодняшний заказ (раскрытая карточка) -->
+                <div>
+                    <p id="order-date-0" class="text-[14px] text-[#8E8E93] mb-2.5 px-1">Сегодня</p>
+                    <div class="bg-[#F5F5F7] rounded-[22px] p-4 flex flex-col gap-3.5">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                    <!-- Тонкая линия дороги -->
+                                    <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                    <!-- Кусочек переднего колеса справа -->
+                                    <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                    <!-- Голубой кузов, уходящий вправо -->
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                    <!-- Светлый блик по верхней кромке -->
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                    <!-- Тёмное окно, переходящее справа в дверь -->
+                                    <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                    <!-- Вертикальная перегородка двери -->
+                                    <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                    <!-- Красный овальный фонарь слева внизу -->
+                                    <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                    <!-- Заднее колесо (шина + светлый диск) -->
+                                    <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                    <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                    <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div id="order-title-0" class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                                <div id="order-status-0" class="text-[13px] text-[#007AFF] font-medium truncate">Билет действует</div>
+                            </div>
+                            <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="openCurrentTicketFromOrders()"
+                                class="h-[60px] rounded-[16px] bg-[#E8E8EC] hover:bg-[#DFDFE4] active:scale-[0.98] transition flex flex-col items-center justify-center gap-1 text-[#111111]">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                    <path d="M14 14h3v3h-3zM20 14v3M14 20h6"/>
+                                </svg>
+                                <span class="text-[12px] font-semibold">Билет</span>
+                            </button>
+                            <button type="button" onclick="showToast('Поддержка скоро ответит')"
+                                class="h-[60px] rounded-[16px] bg-[#E8E8EC] hover:bg-[#DFDFE4] active:scale-[0.98] transition flex flex-col items-center justify-center gap-1 text-[#111111]">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                                </svg>
+                                <span class="text-[12px] font-semibold">Помощь</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вчера -->
+                <div>
+                    <p id="order-date-1" class="text-[14px] text-[#8E8E93] mb-2.5 px-1">Вчера</p>
+                    <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                        class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                            <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                        </div>
+                        <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                    </button>
+                </div>
+
+                <!-- 2 дня назад -->
+                <div>
+                    <p id="order-date-2" class="text-[14px] text-[#8E8E93] mb-2.5 px-1">2 дня назад</p>
+                    <div class="flex flex-col gap-2.5">
+                        <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                            class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                    <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                    <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                    <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                    <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                    <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                    <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                    <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                    <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                                <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                            </div>
+                            <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                        </button>
+                        <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                            class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                    <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                    <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                    <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                    <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                    <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                    <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                    <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                    <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                                <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                            </div>
+                            <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 дня назад -->
+                <div>
+                    <p id="order-date-3" class="text-[14px] text-[#8E8E93] mb-2.5 px-1">3 дня назад</p>
+                    <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                        class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                            <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                            <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                        </div>
+                        <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                    </button>
+                </div>
+
+                <!-- 4 дня назад -->
+                <div>
+                    <p id="order-date-4" class="text-[14px] text-[#8E8E93] mb-2.5 px-1">4 дня назад</p>
+                    <div class="flex flex-col gap-2.5">
+                        <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                            class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                    <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                    <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                    <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                    <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                    <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                    <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                    <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                    <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                                <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                            </div>
+                            <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                        </button>
+                        <button type="button" onclick="openHistoryTicket('Троллейбус', '8')"
+                            class="w-full text-left bg-[#F5F5F7] hover:bg-[#EBEBEF] active:scale-[0.99] transition-all rounded-[20px] p-4 flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-[14px] bg-white flex items-center justify-center shrink-0 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                                <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+                                    <line x1="6" y1="39" x2="48" y2="39" stroke="#E5E7EB" stroke-width="1"/>
+                                    <path d="M40 35C40 37.8 42.2 40 45 40C46.2 40 47.2 39.6 48 39V35H40Z" fill="#1A1A1A"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V35H13C11.3 35 10 33.7 10 32V10Z" fill="#4BA3F7"/>
+                                    <path d="M10 10C10 7.8 11.8 6 14 6H48V8.5H10V10Z" fill="#82C5FF"/>
+                                    <path d="M17 13C17 11.9 17.9 11 19 11H48V31H38V24H19C17.9 24 17 23.1 17 22V13Z" fill="#232325"/>
+                                    <rect x="37" y="11" width="1.5" height="20" fill="#141416"/>
+                                    <rect x="8.5" y="29" width="5" height="2.6" rx="1.3" fill="#EF4444"/>
+                                    <circle cx="29" cy="34" r="6" fill="#1A1A1A"/>
+                                    <circle cx="29" cy="34" r="3.4" fill="#D1D5DB"/>
+                                    <circle cx="29" cy="34" r="2.2" fill="#E5E7EB"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[16px] font-semibold text-[#111111] leading-snug">Троллейбус 8</div>
+                                <div class="text-[13px] text-[#8E8E93] truncate">Поездка по билету завершена</div>
+                            </div>
+                            <div class="text-[16px] font-semibold text-[#111111]">46₽</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const TRANSPORT_ICONS = {
+            bus: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="15" r="1" fill="currentColor"/><path d="M7 18v2M17 18v2"/></svg>`,
+            trolley: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M4 12h16"/><path d="M9 6l-2-3M15 6l2-3"/><circle cx="8" cy="15" r="1" fill="currentColor"/><circle cx="16" cy="15" r="1" fill="currentColor"/><path d="M7 18v2M17 18v2"/></svg>`,
+            tram: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M5 12h14"/><path d="M12 6V3M9 3h6"/><path d="M8 18l-2 3M16 18l2 3"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>`
+        };
+
+        const TRANSPORT_NAMES = {
+            bus: 'Автобус',
+            trolley: 'Троллейбус',
+            tram: 'Трамвай'
+        };
+
+        const TRANSPORT_CARRIERS = {
+            'Автобус': 'Автобусный парк №1',
+            'Троллейбус': 'Троллейбусное Депо №1',
+            'Трамвай': 'Трамвайное Депо №1'
+        };
+
+        const TRANSPORT_REG_PREFIX = {
+            'Автобус': 'АВ',
+            'Троллейбус': 'ТР',
+            'Трамвай': 'ТМ'
+        };
+
+        const MONTHS_GENITIVE = [
+            'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+        ];
+
+        const WEEKDAYS_RU = [
+            'воскресенье', 'понедельник', 'вторник', 'среда',
+            'четверг', 'пятница', 'суббота'
+        ];
+
+        const TICKET_DURATION_MS = 45 * 60 * 1000;
+        let selectedKey = 'trolley';
+        let routeNumber = '';
+        let timerInterval = null;
+        let endTime = 0;
+        let toastTimeout = null;
+
+        function goToScreen(step) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            const id = typeof step === 'number' ? `screen-${step}` : `screen-${step}`;
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active');
+        }
+
+        function formatOrderDate(daysAgo) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = MONTHS_GENITIVE[d.getMonth()];
+            const weekday = WEEKDAYS_RU[d.getDay()];
+            return `${day} ${month}, ${weekday}`;
+        }
+
+        function updateOrdersList() {
+            for (let i = 0; i <= 4; i++) {
+                const el = document.getElementById(`order-date-${i}`);
+                if (el) el.textContent = formatOrderDate(i);
+            }
+            const titleEl = document.getElementById('order-title-0');
+            if (titleEl) {
+                const typeName = TRANSPORT_NAMES[selectedKey] || 'Троллейбус';
+                const num = routeNumber || '8';
+                titleEl.textContent = `${typeName} ${num}`;
+            }
+            const statusEl = document.getElementById('order-status-0');
+            if (statusEl) {
+                const isActive = endTime > Date.now();
+                statusEl.textContent = isActive ? 'Билет действует' : 'Поездка по билету завершена';
+                statusEl.className = isActive
+                    ? 'text-[13px] text-[#007AFF] font-medium truncate'
+                    : 'text-[13px] text-[#8E8E93] truncate';
+            }
+        }
+
+        function openOrders() {
+            updateOrdersList();
+            goToScreen('orders');
+        }
+
+        function openCurrentTicketFromOrders() {
+            if (endTime > Date.now()) {
+                goToScreen(4);
+            } else {
+                const typeName = TRANSPORT_NAMES[selectedKey] || 'Троллейбус';
+                const num = routeNumber || '8';
+                openHistoryTicket(typeName, num);
+            }
+        }
+
+        function selectTransport(key) {
+            selectedKey = key;
+            document.getElementById('step2-icon').innerHTML = TRANSPORT_ICONS[key];
+            document.getElementById('step2-name').textContent = TRANSPORT_NAMES[key];
+            const input = document.getElementById('route-number-input');
+            input.value = routeNumber;
+            onRouteInput();
+            goToScreen(2);
+            setTimeout(() => input.focus(), 120);
+        }
+
+        function onRouteInput() {
+            const val = document.getElementById('route-number-input').value.trim();
+            routeNumber = val;
+            document.getElementById('btn-next').disabled = val.length === 0;
+        }
+
+        function goToConfirm() {
+            if (!routeNumber) return;
+            document.getElementById('summary-icon').innerHTML = TRANSPORT_ICONS[selectedKey];
+            document.getElementById('summary-type').textContent = TRANSPORT_NAMES[selectedKey];
+            document.getElementById('summary-number').textContent = routeNumber;
+            goToScreen(3);
+        }
+
+        function formatValidUntil(date) {
+            const day = date.getDate();
+            const month = MONTHS_GENITIVE[date.getMonth()];
+            const year = date.getFullYear();
+            const hh = String(date.getHours()).padStart(2, '0');
+            const mm = String(date.getMinutes()).padStart(2, '0');
+            return `${day} ${month} ${year} г. до ${hh}:${mm}`;
+        }
+
+        function updateTimerDisplay(remainingMs) {
+            if (remainingMs <= 0) {
+                document.getElementById('timer-status').textContent = 'Срок действия истёк';
+                ['t-m1', 't-m2', 't-s1', 't-s2', 't-ms1', 't-ms2'].forEach(id => {
+                    document.getElementById(id).textContent = '0';
+                });
+                return;
+            }
+            document.getElementById('timer-status').textContent = 'Билет действует';
+            const totalMinutes = Math.floor(remainingMs / 60000);
+            const seconds = Math.floor((remainingMs % 60000) / 1000);
+            const centiseconds = Math.floor((remainingMs % 1000) / 10);
+
+            const mm = String(totalMinutes).padStart(2, '0');
+            const ss = String(seconds).padStart(2, '0');
+            const cs = String(centiseconds).padStart(2, '0');
+
+            document.getElementById('t-m1').textContent = mm[0];
+            document.getElementById('t-m2').textContent = mm[1];
+            document.getElementById('t-s1').textContent = ss[0];
+            document.getElementById('t-s2').textContent = ss[1];
+            document.getElementById('t-ms1').textContent = cs[0];
+            document.getElementById('t-ms2').textContent = cs[1];
+        }
+
+        function startCountdown() {
+            if (timerInterval) clearInterval(timerInterval);
+            endTime = Date.now() + TICKET_DURATION_MS;
+            document.getElementById('ticket-valid-until').textContent = formatValidUntil(new Date(endTime));
+            updateTimerDisplay(TICKET_DURATION_MS);
+
+            timerInterval = setInterval(() => {
+                const remaining = endTime - Date.now();
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    updateTimerDisplay(0);
+                    return;
+                }
+                updateTimerDisplay(remaining);
+            }, 33);
+        }
+
+        function restartTimer() {
+            startCountdown();
+            showToast('Таймер перезапущен на 45 минут');
+        }
+
+        function startJourney() {
+            const typeName = TRANSPORT_NAMES[selectedKey];
+            const prefix = TRANSPORT_REG_PREFIX[typeName] || 'ТР';
+            document.getElementById('ticket-title').textContent = `${typeName} ${routeNumber}`;
+            document.getElementById('ticket-reg-number').textContent = `${prefix}${routeNumber}`;
+            document.getElementById('ticket-board-number').textContent = `№${routeNumber}`;
+            document.getElementById('ticket-carrier').textContent = TRANSPORT_CARRIERS[typeName] || 'Троллейбусное Депо №1';
+            startCountdown();
+            goToScreen(4);
+        }
+
+        function openHistoryTicket(typeName, num) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            const prefix = TRANSPORT_REG_PREFIX[typeName] || 'ТР';
+            document.getElementById('ticket-title').textContent = `${typeName} ${num}`;
+            document.getElementById('ticket-reg-number').textContent = `${prefix}${num}`;
+            document.getElementById('ticket-board-number').textContent = `№${num}`;
+            document.getElementById('ticket-carrier').textContent = TRANSPORT_CARRIERS[typeName] || 'Троллейбусное Депо №1';
+            document.getElementById('ticket-valid-until').textContent = formatValidUntil(new Date());
+            updateTimerDisplay(0);
+            goToScreen(4);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
